@@ -72,7 +72,7 @@ cp .env.example .env    # 设置 OPS_PASSWORD
 
 内置应用跳转：`GET /api/launch/bridge`、`GET /api/launch/latency`、`GET /api/launch/dola`
 
-鉴权：同一密码登录，HMAC token；API 用 `X-Auth-Token` 头或 `?token=` 查询串。
+鉴权：同一密码登录，HMAC token；API 只接受 `X-Auth-Token` 请求头，不再接受 `?token=` 查询串。
 
 ## 接入的上游
 

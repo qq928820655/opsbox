@@ -278,7 +278,7 @@ def _make_token() -> str:
 
 
 def _auth(request: Request):
-    token = request.headers.get("x-auth-token") or request.query_params.get("token")
+    token = request.headers.get("x-auth-token")
     if not token or "." not in token:
         raise HTTPException(401, "未登录")
     exp, sig = token.split(".", 1)

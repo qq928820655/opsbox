@@ -606,11 +606,18 @@ $('delBtn').onclick = ()=>{
       loadDir(searchMode?cwd:cwd);
     }).catch(e=>toast(e.message,'err'));
 };
-$('dlBtn').onclick = ()=>{
+$('dlBtn').onclick = async ()=>{
   for(const p of sel){
-    const a = document.createElement('a');
-    a.href = `/api/download?path=${encodeURIComponent(p)}&token=${encodeURIComponent(token)}`;
-    a.download=''; document.body.appendChild(a); a.click(); a.remove();
+    try{
+      const r = await fetch(`api/download?path=${encodeURIComponent(p)}`, {headers:{'X-Auth-Token':token}});
+      if(!r.ok) throw new Error('下载失败 HTTP '+r.status);
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = p.split('/').pop() || 'download';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+    }catch(e){ toast(e.message,'err'); }
   }
 };
 $('unzipBtn').onclick = ()=>{
@@ -633,9 +640,17 @@ async function doSearch(){
 $('searchBtn').onclick = doSearch;
 $('searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
 
-function openPreview(p){
-  $('previewBox').innerHTML = `<img src="api/preview?path=${encodeURIComponent(p)}&token=${encodeURIComponent(token)}" alt="">`;
-  $('previewOverlay').classList.remove('hidden');
+async function openPreview(p){
+  try{
+    const r = await fetch(`api/preview?path=${encodeURIComponent(p)}`, {headers:{'X-Auth-Token':token}});
+    if(!r.ok) throw new Error('预览失败 HTTP '+r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    $('previewBox').innerHTML = '';
+    const img = new Image(); img.src = url; img.alt = '';
+    $('previewBox').appendChild(img);
+    $('previewOverlay').classList.remove('hidden');
+  }catch(e){ toast(e.message,'err'); }
 }
 $('previewOverlay').onclick = ()=> $('previewOverlay').classList.add('hidden');
 
